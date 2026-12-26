@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050b16">
+<title>JARVIS ZAKIR</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:radial-gradient(circle at center,#102b49,#02050b 70%);
+color:#00d9ff;
+font-family:Arial,sans-serif;
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+text-align:center;
+}
+.container{width:100%;padding:25px}
+h1{
+font-size:35px;
+letter-spacing:5px;
+text-shadow:0 0 20px #00d9ff;
+}
+.subtitle{color:#8acbdf;letter-spacing:3px}
+.reactor{
+width:220px;height:220px;
+border:3px solid #00d9ff;
+border-radius:50%;
+margin:45px auto;
+display:flex;
+align-items:center;
+justify-content:center;
+box-shadow:0 0 25px #00d9ff,inset 0 0 30px #007bff;
+animation:pulse 2s infinite;
+}
+.core{
+width:125px;height:125px;
+border:3px solid #70efff;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:35px;
+box-shadow:0 0 35px #00d9ff;
+}
+@keyframes pulse{
+50%{transform:scale(1.05);box-shadow:0 0 50px #00d9ff}
+}
+button{
+background:transparent;
+border:2px solid #00d9ff;
+color:#00d9ff;
+padding:15px 28px;
+border-radius:30px;
+font-size:16px;
+margin:8px;
+cursor:pointer;
+box-shadow:0 0 15px #007bff;
+}
+button:active{background:#007bff;color:white}
+#status{margin:20px;color:#8cecff}
+#answer{
+margin:20px auto;
+max-width:500px;
+min-height:45px;
+color:white;
+line-height:1.6;
+}
+.footer{font-size:11px;color:#527c91;margin-top:45px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>JARVIS ZAKIR</h1>
+<div class="subtitle">PERSONAL AI ASSISTANT</div>
+
+<div class="reactor">
+<div class="core">J</div>
+</div>
+
+<div id="status">SYSTEM READY</div>
+<div id="answer">Здравствуйте! Я JARVIS. Готов к работе.</div>
+
+<button onclick="startJarvis()">🎙 ЗАПУСТИТЬ</button>
+<button onclick="stopJarvis()">■ СТОП</button>
+
+<div class="footer">JARVIS ZAKIR © 2026</div>
+</div>
+
+<script>
+let recognition;
+let active=false;
+
+function speak(text){
+if(!('speechSynthesis' in window))return;
+speechSynthesis.cancel();
+let msg=new SpeechSynthesisUtterance(text);
+msg.lang='ru-RU';
+msg.rate=1;
+speechSynthesis.speak(msg);
+}
+
+function show(text){
+document.getElementById('answer').innerText=text;
+}
+
+function startJarvis(){
+if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){
+show('Голосовое управление не поддерживается этим браузером. Попробуйте Safari или Chrome.');
+return;
+}
+const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+recognition=new Speech();
+recognition.lang='ru-RU';
+recognition.continuous=true;
+recognition.interimResults=false;
+
+recognition.onstart=()=>{
+active=true;
+document.getElementById('status').innerText='LISTENING...';
+show('Я слушаю тебя, командир.');
+};
+recognition.onresult=(event)=>{
+let command=event.results[event.results.length-1][0].transcript.toLowerCase();
+show('Ты сказал: '+command);
+processCommand(command);
+};
+recognition.onerror=(event)=>{
+document.getElementById('status').innerText='MICROPHONE ERROR: '+event.error;
+};
+recognition.onend=()=>{
+if(active){
+try{recognition.start()}catch(e){}
+}else{
+document.getElementById('status').innerText='SYSTEM READY';
+}
+};
+try{recognition.start()}catch(e){
+show('Не удалось запустить микрофон. Проверь разрешения браузера.');
+}
+}
+
+function stopJarvis(){
+active=false;
+if(recognition)recognition.stop();
+speechSynthesis.cancel();
+document.getElementById('status').innerText='SYSTEM STOPPED';
+show('Система остановлена.');
+}
+
+function processCommand(command){
+if(command.includes('привет')){
+reply('Здравствуйте, командир. Я готов.');
+}
+else if(command.includes('время')){
+reply('Сейчас '+new Date().toLocaleTimeString('ru-RU'));
+}
+else if(command.includes('дата')){
+reply('Сегодня '+new Date().toLocaleDateString('ru-RU'));
+}
+else if(command.includes('ютуб')){
+reply('Открываю YouTube.');
+window.open('https://youtube.com','_blank');
+}
+else if(command.includes('гугл')){
+reply('Открываю Google.');
+window.open('https://google.com','_blank');
+}
+else if(command.includes('стоп')){
+stopJarvis();
+}
+else{
+reply('Команда пока не добавлена в мою систему.');
+}
+}
+
+function reply(text){
+show(text);
+speak(text);
+}
+</script>
+</body>
+</html>
